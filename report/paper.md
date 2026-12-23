@@ -174,19 +174,23 @@ Across ten people, this label-based measure tracked shifted accuracy for CCA (Sp
 
 # When is a uniform shift enough?
 
-In the second window of the opening trial, the target still flickered at 12.25 Hz, but the model trained with jitter picked 12.75 Hz. Across 2,160 on-time decisions for S09, uniform ±8 corrected 48 errors and introduced 116. That cost 3.15 points, even though the same model gained 4.39 on shifted windows.
+Across 2,160 on-time predictions for S09, uniform ±8 corrected 48 errors and introduced 116. In the second window of the opening trial, the CNN picked 12.75 Hz instead of 12.25 Hz. Accuracy fell 3.15 points on time and rose 4.39 under shifts.
 
 ![Figure 7. Measured accuracy and a timing sensitivity analysis.](../figures/06_tolerance.png)
 
-**Figure 7.** **a** Measured accuracy on S07–S10 at every integer offset from −16 to +16, averaged over three seeds. Shading marks the ±8 training range. **b** I weighted these measurements by a hypothetical zero-mean Gaussian timing error, rounded to the nearest sample and clipped at ±16. The horizontal axis gives its SD before clipping.
+**Figure 7.** **a** S07–S10, three seeds, offsets −16 to +16. Shading marks the ±8 training range. **b** Gain under zero-mean Gaussian errors rounded to samples and clipped at ±16. The axis shows SD before clipping.
 
-At a timing SD of 2 ms, the mean effect of jitter was −0.05 points. At 16 ms it was +3.13. At 8 ms the group had already gained 1.31 points while S09 still lost 0.67. The 4.38-point gain in Table 2 gives a 62.5 ms error as much weight as a 7.8 ms error. With a precise trigger, that overstates the benefit.
+The gain rose from −0.05 points at a timing SD of 2 ms to +3.13 at 16 ms. At 8 ms the group gained 1.31 while S09 lost 0.67. Table 2 weights 62.5 ms and 7.8 ms errors equally, so its 4.38-point gain overstates the benefit for precise triggers.
 
-All ten folds draw on the same dataset. Repeating the shuffle tests how much the assignment matters on these recordings. Matching each window to a shift helped against a shuffled copy, but uniform ±16 matched its average accuracy and trained faster (median 1.05 vs 1.24 s on S01–S06). I would measure trigger delays, tune a uniform range on development participants and test it with a causal filter on new users.
+The shuffles reuse the same ten people. Uniform ±16 matched adaptive accuracy and trained faster (median 1.05 vs 1.24 s on S01–S06). I would measure trigger delays, tune a uniform range on development data and test it with a causal filter on new users.
 
-## Contribution and sources
+## My contribution
 
-> I chose the SSVEP timing question and the adaptive comparison for this individual project. OpenAI Codex assisted with design, code, training, checks, figures and writing. I used the [12JFPM recordings](https://github.com/mnakanishi/12JFPM_SSVEP) [1] and adapted the [preprocessing and CNN](https://github.com/aaravindravi/Brain-computer-interfaces/blob/master/scripts/ssvep_utils.py) from [2], changing the windows, scaling, input planes, layers and optimizer.
+I chose cross-subject SSVEP decoding after comparing three pilot studies. When random shifts improved accuracy, I proposed testing an adaptive range for each EEG window. I kept the original fixed range as a baseline to measure how much that change added.
+
+> **Data and code.** I used the [12JFPM recordings](https://github.com/mnakanishi/12JFPM_SSVEP) [1] and adapted the [preprocessing and CNN](https://github.com/aaravindravi/Brain-computer-interfaces/blob/master/scripts/ssvep_utils.py) from [2], changing the windows, scaling, input planes, layers and optimizer.
+
+> **AI and coding assistance.** OpenAI Codex helped me develop and run experiments, check results and prepare figures and text.
 
 ## References
 

@@ -84,8 +84,12 @@ python reproduce.py --all --train --download --out rerun --device cuda
 
 This fetches about 154 MB from [12JFPM](https://github.com/mnakanishi/12JFPM_SSVEP) and verifies each file against [sources.json](sources.json). Use `--device cpu` for CPU training, or replace `--download` with `--data path/to/data` to reuse the ten MAT files. Add `--dry-run` to preview the steps. The [results guide](results/REPRODUCIBILITY.md), [figure sources](figures/README.md) and [report instructions](report/README.md) cover individual steps.
 
-## Sources and assistance
+## My contribution
+
+I chose cross-subject SSVEP decoding after comparing three pilot studies. When random shifts improved accuracy, I proposed testing an adaptive range for each EEG window. I kept the original fixed range as a baseline to measure how much that change added.
+
+## Data, code and acknowledgments
 
 [Nakanishi et al. (2015)](https://doi.org/10.1371/journal.pone.0140703) provided the recordings and the CCA reference. [Ravi et al. (2020)](https://doi.org/10.1088/1741-2552/ab6a67) motivated the comparison of complex and magnitude spectra. I adapted the preprocessing and CNN from their [public implementation](https://github.com/aaravindravi/Brain-computer-interfaces/blob/master/scripts/ssvep_utils.py), changing window placement, normalization, input planes, network layers and optimization. [Mai et al. (2023)](https://doi.org/10.1109/TNSRE.2023.3323351) studied phase-locked augmentation. In the main experiment I drew offsets independently of target class. [Bibliography](references.bib)
 
-OpenAI Codex assisted with experiment design, implementation, running and checking experiments, figure preparation and writing.
+**AI and coding assistance.** OpenAI Codex helped me develop and run experiments, check results and prepare figures and text.
