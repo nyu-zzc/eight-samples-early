@@ -1,0 +1,59 @@
+{
+  "stage": "test",
+  "seeds": [
+    11,
+    22,
+    33,
+    44,
+    55,
+    66,
+    77,
+    88,
+    99,
+    110
+  ],
+  "arms": [
+    "fixed4",
+    "fixed8",
+    "fixed16",
+    "radius8",
+    "radius16",
+    "shuffled"
+  ],
+  "splits": [
+    [
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        7,
+        8,
+        9,
+        10
+      ]
+    ]
+  ],
+  "offsets": [
+    0,
+    -2,
+    2,
+    -4,
+    4,
+    -8,
+    8,
+    -16,
+    16
+  ],
+  "fixed_loso_source": "refit",
+  "epochs": 20,
+  "warmup": 3,
+  "primary": "radius16",
+  "elapsed_s": 84.75,
+  "torch": "2.7.1+cu128",
+  "device": "NVIDIA GeForce RTX 5070 Ti"
+}

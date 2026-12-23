@@ -1,0 +1,13 @@
+{
+  "development_shifted": {
+    "radius8": 0.7151620370370372,
+    "target8": 0.7101562499999999,
+    "radius16": 0.7214409722222223,
+    "target16": 0.7160590277777777
+  },
+  "winners": [
+    "radius8",
+    "radius16"
+  ],
+  "primary": "radius16"
+}

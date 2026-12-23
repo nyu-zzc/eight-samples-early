@@ -1,0 +1,33 @@
+{
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "offsets": [
+    0,
+    -2,
+    2,
+    -4,
+    4,
+    -8,
+    8,
+    -16,
+    16
+  ],
+  "radii_samples": [
+    0,
+    2,
+    4,
+    8,
+    16
+  ],
+  "reused": [
+    0,
+    8
+  ],
+  "new_runs": 90,
+  "torch": "2.7.1+cu128",
+  "seconds": 187.6,
+  "design": "Exploratory sensitivity analysis using the original 10 people. No test selection."
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "s1.mat",
+    "size": 15011521,
+    "sha": "207bfed4cffea53d851e3892ce58b3c075350765",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s1.mat"
+  },
+  {
+    "name": "s10.mat",
+    "size": 16033360,
+    "sha": "fed89f56f6cef2ea2cb4117f70f8392898bc80f4",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s10.mat"
+  },
+  {
+    "name": "s2.mat",
+    "size": 15013755,
+    "sha": "21d9b2e0076e22e306195b35a1a3377d09a86932",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s2.mat"
+  },
+  {
+    "name": "s3.mat",
+    "size": 15517919,
+    "sha": "eb1b29481908680f00d2a8e75446bd1d34cafbc6",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s3.mat"
+  },
+  {
+    "name": "s4.mat",
+    "size": 14838183,
+    "sha": "afbf3fdc2c9a5a866235afef47143c60835fe1c7",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s4.mat"
+  },
+  {
+    "name": "s5.mat",
+    "size": 16203531,
+    "sha": "b5516e0fb31d51736bc2f2fc5ed39f2b14bac572",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s5.mat"
+  },
+  {
+    "name": "s6.mat",
+    "size": 14869841,
+    "sha": "0d8f6a12b86c168ee90b7921878f6228bcd7a64f",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s6.mat"
+  },
+  {
+    "name": "s7.mat",
+    "size": 14805617,
+    "sha": "e8366699ae94980d860f1d654acd553e2c1480f7",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s7.mat"
+  },
+  {
+    "name": "s8.mat",
+    "size": 15985195,
+    "sha": "49ead261948ec12dfd34cfb55b4d60e07e65d14e",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s8.mat"
+  },
+  {
+    "name": "s9.mat",
+    "size": 15378144,
+    "sha": "aeb00c58b2e1f59cfc378f499be6bfa3ae680834",
+    "download_url": "https://raw.githubusercontent.com/mnakanishi/12JFPM_SSVEP/master/data/s9.mat"
+  }
+]

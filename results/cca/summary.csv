@@ -1,0 +1,10 @@
+group,arm,endpoint,n_subjects,accuracy
+all,cca,aligned,10,0.63375
+all,cca,shifted,10,0.6282812500000001
+all,cca,extreme,10,0.6222222222222221
+dev,cca,aligned,2,0.6923611111111112
+dev,cca,shifted,2,0.6910590277777778
+dev,cca,extreme,2,0.6829861111111112
+test,cca,aligned,4,0.7447916666666666
+test,cca,shifted,4,0.7386718750000001
+test,cca,extreme,4,0.7309027777777777

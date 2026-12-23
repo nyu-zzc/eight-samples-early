@@ -1,0 +1,27 @@
+{
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "epochs": 20,
+  "models": [
+    "magnitude",
+    "complex",
+    "complex_aug"
+  ],
+  "offsets": [
+    0,
+    -2,
+    2,
+    -4,
+    4,
+    -8,
+    8,
+    -16,
+    16
+  ],
+  "duration_s": 164.93,
+  "torch": "2.7.1+cu128",
+  "design": "Leave each person out of training once. Same locked protocol. Supplemental."
+}
