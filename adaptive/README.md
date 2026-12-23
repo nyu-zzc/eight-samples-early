@@ -6,6 +6,24 @@ With a limit of 16 samples, the adaptive rule produced 382 extra correct predict
 
 ![Comparison of uniform and adaptive jitter across start times and participants](figures/adaptive.png)
 
+## Reassigning the same shifts in ten folds
+
+The adaptive sampler changes both the mix of shifts and which window gets each shift. To separate these effects, I reran each of the 30 leave-one-subject-out fits with [five different within-batch permutations](results/loso_replay/metadata.json). I fixed the initialization, minibatch order, dropout stream and the first three training epochs. Each later minibatch kept its exact counts of all 33 signed offsets. Only the assignment to windows changed.
+
+![Training range, matching and individual replay results](figures/matching.png)
+
+Panel **a** compares three pairs on S07–S10. The bars show smaller test shifts (±2, ±4 and ±8) and the largest shifts (±16). Widening uniform jitter from ±8 to ±16 gained 352 correct decisions at the extremes but lost 244 at smaller shifts. At the same ±16 limit, adaptive sampling gained 8 at the extremes and 266 at smaller shifts. Preserving the pairing against the batch shuffle gained 55 and 155 respectively.
+
+Panel **b** uses ten folds. The five points per person compare the adaptive rule with each replay schedule, averaging three paired training seeds. The diamonds average those five differences. S09 was the only person who scored higher after every shuffle.
+
+| Difference in shifted accuracy | Smaller shifts (pp) | ±16 only (pp) | All eight shifts (pp) |
+|:--|--:|--:|--:|
+| Shuffle minus uniform ±16 | +0.017 | −0.269 | −0.054 |
+| Adaptive minus shuffle | +0.037 | +0.097 | +0.052 |
+| Adaptive minus uniform ±16 | +0.055 | −0.171 | −0.002 |
+
+Each row uses the [unrounded counts](results/matching.csv). I averaged the five replays before tallying wins across people. The ten held-out people are the same throughout. The five overall gains over shuffling ran from +0.042 to +0.073 points. The uniform comparison ended three correct decisions ahead of the adaptive rule, out of 172,800. The mean conceals 71 extra correct decisions for the adaptive rule at smaller shifts and 74 fewer at ±16.
+
 ## How the model picks a range
 
 “Fixed” in the result files refers to the width. The offset itself changes for every training example each epoch. For the adaptive rules, I first trained for three epochs with uniform jitter. From epoch four onward, I used the previous epoch’s model to try five starts for each training window.
@@ -26,9 +44,9 @@ The [training records](results/training.csv) show what changed after refitting o
 | Uniform ±16 | 89.26 | 89.27 | 88.63 | 89.11 | 79.77 |
 | Adaptive ±16 | 89.51 | 89.42 | 88.64 | 89.23 | 79.77 |
 | Shuffle within epoch | 89.40 | 89.30 | 88.44 | 89.08 | 79.56 |
-| Shuffle within minibatch | 89.49 | 89.33 | 88.55 | 89.14 | — |
+| Shuffle within minibatch | 89.49 | 89.33 | 88.55 | 89.14 | 79.72 |
 
-[Accuracies](results/means.csv) are percentages. The first four columns use S07–S10 and ten paired seeds (11, 22, …, 110). This explains why uniform ±8 scores 89.06% here. With just the original three seeds, it scores 89.15% and adaptive ±16 scores 89.41%. The last column rotates the held-out person through all ten participants with seeds 11, 22 and 33. Those training sets overlap and include people from the earlier pilot.
+[Accuracies](results/means.csv) are percentages. The last cell uses the [five-replay extension](results/loso_replay/scores.csv). The first four columns use S07–S10 and ten paired seeds (11, 22, …, 110). This explains why uniform ±8 scores 89.06% here. With just the original three seeds, it scores 89.15% and adaptive ±16 scores 89.41%. The last column rotates the held-out person through all ten participants with seeds 11, 22 and 33. Those training sets overlap and include people from the earlier pilot.
 
 ### Where the differences came from
 
@@ -52,6 +70,8 @@ The [main instructions](../README.md#reproduce-the-results) cover both studies. 
 
 ```shell
 python audit.py --batch --details
+python loso_replay.py --results results --verify-only
+python matching.py --results results --verify-only
 ```
 
 To reconstruct the archived minibatch order as well, use `python batch_control.py --results results --verify-only --device cuda`. PyTorch draws a different order on CPU.
@@ -61,9 +81,13 @@ To retrain separately, use a fresh output directory. This example reuses the ori
 ```shell
 python adaptive.py --download --data ../data --out rerun --device cuda --sweep ../results/sweep/scores.csv
 python batch_control.py --results rerun --data ../data --device cuda
+python loso_replay.py --results rerun --data ../data --device cuda
 python audit.py --results rerun --batch --details
+python matching.py --results rerun
 python summarize.py --results rerun
 python plot.py --results rerun --out rerun/figures
 ```
 
-Omit `--download` to reuse cached MAT files. To refit the uniform baselines, drop `--sweep ../results/sweep/scores.csv`. For CPU training, use `--device cpu` in both training commands. When changing hardware, pass `--reference` to `audit.py` with a baseline from the same device or an empty directory to skip just the cross-study comparison. The archived figures use the `radius16` model selected in the original development run.
+Omit `--download` to reuse cached MAT files. To refit the uniform baselines, drop `--sweep ../results/sweep/scores.csv`. For CPU training, use `--device cpu` in all training commands. When changing hardware, pass `--reference` to `audit.py` with a baseline from the same device or an empty directory to skip just the cross-study comparison. The archived figures use the `radius16` model selected in the original development run.
+
+To recover the [four-window example](results/example.csv) in Table 1, run `python example.py --results results --data ../data --device cuda` in this directory on the reference setup. This optional check refits one adaptive model, matches its full draw history and reconstructs a four-window permutation cycle from the first adaptive epoch. It requires the archived CUDA random sequences.

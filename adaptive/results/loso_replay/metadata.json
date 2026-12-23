@@ -1,0 +1,31 @@
+{
+  "source_arm": "radius16",
+  "repeats": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "epochs": 20,
+  "warmup": 3,
+  "batch_size": 128,
+  "offsets": [
+    0,
+    -2,
+    2,
+    -4,
+    4,
+    -8,
+    8,
+    -16,
+    16
+  ],
+  "torch": "2.7.1+cu128",
+  "device": "NVIDIA GeForce RTX 5070 Ti"
+}

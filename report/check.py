@@ -27,12 +27,21 @@ def check_tables():
         tables[i] = [[s.strip() for s in row.strip("|").split("|")]
                      for row in block.splitlines()[2:]]
     assert [len(tables[i]) for i in range(1,5)] == [4, 4, 5, 5]
-    dev, test, folds, sweep = [scores(MAIN / folder) for folder in ("dev","test","loso","sweep")]
-    fit_id = lambda r: (r["seed"], r["arm"])
-    fits = [len({fit_id(r) for r in data}) for data in (dev, test)]
-    fits += [len({(fit_id(r), r["subject"]) for r in folds}),
-             len({(fit_id(r), r["subject"], r["radius"]) for r in sweep if int(r["radius"]) in (2,4,16)})]
-    assert [int(r[-1]) for r in tables[1]] == fits
+    test, folds, sweep = [scores(MAIN / folder) for folder in ('test','loso','sweep')]
+    with (ADAPT / "example.csv").open(encoding="utf-8-sig", newline="") as f:
+        trace = [{k: int(v) for k, v in r.items()} for r in csv.DictReader(f)]
+    assert len(trace) == 4 and sorted(r["chosen"] for r in trace) == sorted(r["shuffled"] for r in trace)
+    signed = lambda n: f"{n:+d}".replace("-", "−")
+    with np.load(ADAPT / "test" / "draws.npz") as src, np.load(ADAPT / "batch" / "draws.npz") as dst:
+        for cells, r in zip(tables[1], trace):
+            assert (r["seed"], r["epoch"], r["batch"]) == (11, 4, 23)
+            i = r["window"]
+            assert r["chosen"] == src["0_radius16_11"][3,i] and r["shuffled"] == dst["11"][3,i]
+            assert abs(r["hardest"]) in (0, r["inner"], r["outer"])
+            assert r["radius"] == (0 if r["hardest"] == 0 else 8 if abs(r["hardest"]) <= 8 else 16)
+            assert abs(r["chosen"]) <= r["radius"]
+            assert cells == [str(i), f"0, ±{r['inner']}, ±{r['outer']}", signed(r['hardest']),
+                             "±" + str(r["radius"]), signed(r['chosen']), signed(r['shuffled'])]
 
     def row(t, i, values, delta=None):
         cells = ["—" if v is None else f"{v:.2f}" for v in values]
@@ -54,7 +63,7 @@ def check_tables():
     for i, arm in enumerate(("fixed8","radius8","fixed16","radius16","batch_replay")):
         v = [accuracy(extra,arm,d) for d in (zero,inner,outer,shifts)]
         row(4,i,v,v[-1]-accuracy(extra,"fixed8",shifts) if i else None)
-    print("Table 1 fit counts and Tables 2–4 match the score files.")
+    print("Table 1 matches the archived training offsets. Tables 2–4 match the score files.")
 
 
 def check_trial():

@@ -94,6 +94,48 @@ def make():
     save(fig,'adaptive')
 
 
+def matching_figure():
+    from matching import load, group
+    held, folds, replays = load(src)
+    fig = plt.figure(figsize=(width_mm/25.4, 2.84))
+    a = panel(fig, [.079, .202, .399, .599], .005, 'a', 'What changes with each control?', 'y')
+    b = panel(fig, [.604, .202, .361, .599], .526, 'b', 'Same shifts, different windows', 'x')
+    pairs = [('fixed16', 'fixed8'), ('radius16', 'fixed16'), ('radius16', 'batch_replay')]
+    for d, band, color, label0 in [(-.18, 'near', NAVY, 'Test ±2, ±4, ±8'),
+                                    (.18, 'far', TEAL, 'Test ±16')]:
+        y = np.array([100*group(held[l]-held[r],band).mean()/WINDOWS for l,r in pairs])
+        x = np.arange(3) + d
+        a.bar(x, y, width=.305, color=color, label=label0, zorder=3)
+        for xi, yi in zip(x,y):
+            a.text(xi, yi+(.025 if yi>=0 else -.026), f'{yi:+.2f}'.replace('-', '−'),
+                   color=color, ha='center', va='bottom' if yi>=0 else 'top', size=8.25, weight='bold')
+    a.set(xticks=range(3), xticklabels=['Wider\nrange', 'Same\nlimit', 'Same\nshifts'],
+          xlim=(-.55,2.55), ylabel='Accuracy change (pp)')
+    a.set_ylim(min(-.27,a.get_ylim()[0]-.10), max(.76,a.get_ylim()[1]+.10))
+    a.yaxis.set_major_locator(MaxNLocator(6))
+    a.tick_params(axis='x', length=0, pad=6)
+    a.spines['bottom'].set_visible(False)
+    # Average the three training seeds before comparing five replay schedules per fold.
+    delta = group(folds['radius16'] - replays, 'shifted').mean(axis=(1,3))*100/WINDOWS
+    r = np.arange(10)[::-1]
+    for j in range(10):
+        v = delta[:,j]
+        b.hlines(r[j],v.min(),v.max(),color='#AEC0C7',lw=1.05,zorder=2)
+    b.scatter(delta, np.tile(r, (len(delta),1)), s=12, color='#8CA6B4',
+              edgecolors='white', lw=.35, zorder=3, label='Shuffle')
+    b.scatter(delta.mean(axis=0), r, s=27, marker='D', color=TEAL, edgecolors='white',
+              lw=.65, zorder=4, label='Mean of five')
+    lim=max(.25,abs(delta).max()*1.09)
+    b.set(yticks=r,yticklabels=[f'S{i:02}' for i in range(1,11)], ylim=(-.72,9.72),
+          xlim=(-lim,lim), xlabel='Adaptive minus shuffled (pp)')
+    b.xaxis.set_major_locator(MaxNLocator(6,symmetric=True,steps=[1,2,2.5,5,10]))
+    b.xaxis.labelpad=2.1
+    for ax in (a,b):
+        ax.legend(loc='lower center',bbox_to_anchor=(.5,1.034),ncol=2,borderaxespad=0,
+                  columnspacing=1.3,handlelength=1,handletextpad=.47)
+    save(fig,'matching')
+
+
 def diagnostics():
     fig=plt.figure(figsize=(width_mm/25.4,2.86))
     a=panel(fig,[.161,.202,.356,.585],.006,'a','Gain over each training rule','x')
@@ -144,3 +186,5 @@ if __name__=='__main__':
     make()
     if (src/'batch'/'scores.csv').exists():
         diagnostics()
+    if primary == 'radius16' and (src/'loso_replay'/'scores.csv').exists():
+        matching_figure()

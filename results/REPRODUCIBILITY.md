@@ -12,6 +12,7 @@ At zero offset the group lost just 0.28 points. S09 accounts for that loss. Jitt
 2. Following the [pilot protocol](../protocol.md), I reinitialized each model and trained on S01–S06. The [primary test](test/contrasts.csv) used S07–S10. It also tracked performance on time and at ±16 samples, twice the largest training offset.
 3. I checked the middle two windows separately and examined [which targets were confused](test/failures.csv). I chose S09 as an example after seeing its on-time loss. The [leave-one-person-out analysis](loso/subjects.csv) then rotated through all ten people, training on the other nine each time.
 4. The follow-ups compared [CCA and spectral contrast](cca/README.md), [jitter ranges](sweep/summary.csv), [phase changes at fixed magnitude](phase/README.md) and [33 possible start times](tolerance/README.md). The [adaptive experiment](../adaptive/README.md) came last and used ten paired training seeds on S07–S10.
+5. I later extended the [minibatch replay](../adaptive/loso_replay.py) to ten folds with five permutations per seed, adding 150 fits. Each of the 153,000 minibatches kept its exact shift counts and the first three epoch losses matched in all fits. See the [per-fit checks](../adaptive/results/loso_replay/checks.csv) and the [range and matching contrasts](../adaptive/results/matching.csv).
 
 ## From a recording to a prediction
 
@@ -31,6 +32,8 @@ From the project root, these commands use NumPy to read the stored predictions a
 python checks.py --verify-only
 python paired.py --verify-only
 python adaptive/audit.py --batch --details
+python adaptive/loso_replay.py --results adaptive/results --verify-only
+python adaptive/matching.py --verify-only
 ```
 
 With the full [environment](../README.md#reproduce-the-results), `python reproduce.py --all` also checks the timing calculations. For a fresh run, use an empty directory.
@@ -41,7 +44,7 @@ python reproduce.py --all --train --download --out rerun --device cuda
 
 Compare `rerun/test/contrasts.csv` with [the archived contrasts](test/contrasts.csv) and `rerun/adaptive/results/contrasts.csv` with [the adaptive contrasts](../adaptive/results/contrasts.csv). The runner writes figures under `rerun/figures` and `rerun/adaptive/figures`. Individual scripts often default to the original results directory. The examples in the analysis notes use separate destinations.
 
-## Full rerun
+## Rerun of the original study before the five-replay extension
 
 On 22 December 2026 I reran all 19 steps from the ten local recordings on the reference RTX 5070 Ti. Training, analysis and plotting took 919 seconds. Across the main and adaptive experiments, all 2,786,400 saved classifications matched the original outputs. The six model state dictionaries, offset draws and score tables also matched. Elapsed times varied between runs.
 

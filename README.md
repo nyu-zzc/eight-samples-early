@@ -1,9 +1,33 @@
-# Eight Samples Early
+# Adaptive Time-Shift Augmentation for Cross-Subject SSVEP Decoding
 
-**Timing jitter in cross-subject SSVEP decoding**  
+**Does it matter which EEG window gets which shift?**  
 Zicheng Zhou · CS-GY 6953 · Project 3 · Individual project
 
 [Read the report](report/Eight_Samples_Early.pdf) · [Explore the predictions](Explore.ipynb) · [Trace the numbers](results/REPRODUCIBILITY.md)
+
+In one [training minibatch](adaptive/results/example.csv), the CNN struggled most with window 1087 when it started nine samples early. That put the window in the widest sampling range, ±16 samples. The training draw happened to be **+11**. I trained a second CNN with exactly the same shifts in that batch, but this time +11 went to window 4274 and window 1087 got +1.
+
+This gave me a way to test two ideas separately. Expanding the shift range might help the network handle large timing errors. Using the training loss to match shifts to particular EEG windows might help even when the shifts themselves stay the same.
+
+## What the comparison showed
+
+| Training rule | Accuracy on shifted windows | What changed |
+|:--|--:|:--|
+| Original start | 75.67% | No time shifts in training |
+| Uniform ±8 | 79.51% | Random shifts up to eight samples |
+| Uniform ±16 | 79.770% | Twice the range |
+| Adaptive ±16, shuffled | 79.716% | Replay the adaptive shifts within each minibatch in random order |
+| Adaptive ±16 | 79.768% | Keep each shift paired with its original window |
+
+Each row averages the same eight test shifts across [ten leave-one-subject-out folds](adaptive/results/loso/scores.csv) and three seeds. I trained [five shuffled copies](adaptive/results/loso_replay/scores.csv) of each of the 30 adaptive fits. All copies shared the first three training epochs with the adaptive CNN.
+
+**Eight of ten people scored higher with the original pairings than with the average of five shuffles.** Only S02 and S06 did better in all five comparisons. The mean difference was +0.052 percentage points. The shuffled copies finished 0.054 points behind uniform ±16, so matching brought the model almost exactly back to the uniform result. Across the six smaller shifts, adaptive ±16 gained 71 correct decisions over uniform ±16. At the two extremes it lost 74.
+
+![Range comparisons on four participants and matched replays across ten folds](adaptive/figures/matching.png)
+
+Panel **a** shows the separate four-person test. From left to right I widened the uniform range, switched to adaptive sampling at the same limit, then compared adaptive sampling with its shuffled copy. Panel **b** shows five shuffle comparisons per held-out person, each averaged across three training seeds. [Methods and controls](adaptive/README.md) · [Unrounded contrasts](adaptive/results/matching.csv)
+
+## How the question came up
 
 In [one trial](figures/01_signal.pdf), S09 watched a target flicker at 12.25 Hz. My CNN identified it correctly. When I started the one-second EEG window eight samples earlier, the CNN picked **11.75 Hz**. It made the same mistake with all three training seeds.
 
@@ -13,7 +37,7 @@ With up to eight samples of training jitter, the CNN picked 12.25 Hz on the earl
 
 ![Accuracy by start time and changes for each of the four participants](figures/02_holdout.png)
 
-## Across all eight shifts
+### Eight shifts on four held-out participants
 
 A gain of 4.97 percentage points in the [pilot](results/dev/summary.csv) on S05–S06 led me to pursue this question. I trained from scratch on S01–S06 and tested on S07–S10. Each model saw one crop per example per epoch. Uniform ±8 means I drew the offset from the integers −8 through +8 with equal probability.
 
@@ -30,13 +54,12 @@ The complex input contains the real and imaginary parts of the spectrum. The [pr
 
 S09 is worth a closer look in [the notebook](Explore.ipynb). Jitter helped by 4.39 points under shifts but cost 3.15 points on time. The other three participants improved on both measures. The [timing analysis](results/tolerance/README.md) lets you change the assumed timing error.
 
-What about that 12.25 Hz trial? Across all of S09’s shifted windows at that frequency, the number of 11.75 Hz predictions actually rose from 323 to 336. [Figure 5](figures/05_errors.pdf) shows how much this error fell for the other three people.
+What about that 12.25 Hz trial? Across all of S09’s shifted windows at that frequency, the number of 11.75 Hz predictions actually rose from 323 to 336. [Figure 6](figures/05_errors.pdf) shows how much this error fell for the other three people.
 
 ## Follow-up experiments
 
 - [Rotating phase while holding magnitude fixed](results/phase/README.md) gave a 4.09-point gain from jitter. With magnitude alone the gain was 0.31 points.
 - In [leave-one-person-out testing](results/loso/subjects.csv), all ten people improved under shifts with uniform ±8, by 3.84 points on average. [Uniform ±4](results/sweep/summary.csv) gained 3.31 points under shifts and 0.24 on time.
-- Letting the CNN [choose the range for each window](adaptive/README.md) gave 89.23% shifted accuracy on S07–S10 over ten seeds, compared with 89.06% for uniform ±8 and 89.11% for uniform ±16. Across ten folds, adaptive ±16 and uniform ±16 both averaged 79.77%. I would use the simpler uniform rule here.
 - [Canonical correlation analysis (CCA)](results/cca/README.md) scored 73.87% under shifts on S07–S10. Across all ten people, both CCA and the CNN struggled most on S02, whose target frequencies stood out least from nearby frequencies.
 
 ## Reproduce the results
@@ -51,7 +74,7 @@ python reproduce.py --all
 python report/check.py
 ```
 
-The last two commands check the archived experiments, the report tables and both windows from the opening trial without raw EEG or a GPU. Run `python reproduce.py` for the original study alone.
+The last two commands check the archived experiments, the replay controls, the report tables and both windows from the opening trial without raw EEG or a GPU. Run `python reproduce.py` for the original study alone.
 
 To train from the recordings and rebuild the figures, use an empty output directory.
 

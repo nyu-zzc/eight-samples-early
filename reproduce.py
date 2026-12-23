@@ -33,8 +33,11 @@ def adaptive_experiment(root, data, device):
            "--out", folder, "--sweep", root/"sweep"/"scores.csv")
     yield ("Shuffle within each minibatch and check the replay", "adaptive/batch_control.py",
            *inputs, "--results", folder)
+    yield ("Replay five within-batch permutations per subject and seed", "adaptive/loso_replay.py",
+           *inputs, "--results", folder)
     yield adaptive_audit(folder, root)
     yield ("Summarize adaptive comparisons", "adaptive/summarize.py", "--results", folder)
+    yield ("Separate range and assignment effects", "adaptive/matching.py", "--results", folder)
     yield ("Render adaptive figures", "adaptive/plot.py", "--results", folder,
            "--out", root/"adaptive"/"figures")
 
@@ -106,7 +109,10 @@ With --all, the follow-up uses the new sweep and writes to OUT/adaptive/.""")
         root = HERE/"results"
         steps = list(verification(root))
         if args.all:
-            steps.append(adaptive_audit(HERE/"adaptive"/"results", root))
+            folder = HERE/"adaptive"/"results"
+            steps.append(adaptive_audit(folder, root))
+            for script in ["loso_replay", "matching"]:
+                steps.append((f"Verify {script}", f"adaptive/{script}.py", "--results", folder, "--verify-only"))
 
     if not args.dry_run:
         for _,script,*_args in steps:

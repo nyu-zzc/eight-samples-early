@@ -90,14 +90,16 @@ def begin(title):
         label(L,40,"NYU     ·     CS-GY 6953     ·     Deep Learning","Semi",10.0,gray)
         label(R,40,"Project 3     /     Fall 2026","Semi",10.0,teal,"right")
         line(51)
-        label(L,94,TITLE,"Title",33.5,ink)
-        label(L,120,subtitle,"Sans",18,teal)
-        label(L,145,author,"Semi",11.2,ink)
+        first, second = TITLE.split(' for ', 1)
+        label(L,81,first,'Title',26.8,ink)
+        label(L,111,'for '+second,'Title',26.8,ink)
+        label(L,135,subtitle,'Sans',15.6,teal)
+        label(L,155,author,'Semi',10.8,ink)
         code=args.repo or repository
         code_line="Code and results     "+code
         size=min(10.35, D/fm.stringWidth(code_line,"Sans",1))
-        label(L,161,code_line,"Sans",size,teal,url=code)
-        y=180
+        label(L,170,code_line,"Sans",size,teal,url=code)
+        y=185
     else:
         label(L,36,TITLE,"Italic",10.4,gray)
         label(R,36,sections[page-1],"Semi",9.7,teal,"right")
@@ -186,12 +188,12 @@ def markup(s):
 
 
 # A level-one heading begins a page. Use the PDF sibling of each Markdown image.
-sections=["","Methods","Held-out results","Training range","Phase tests","Error analysis","Adaptive jitter","Discussion"]
+sections=["","Methods","Held-out results","Training range","Adaptive jitter","Phase tests","Error analysis","Discussion"]
 tables={
-    2:([208,119,107,70],2,18.0),
+    2:([80,107,103,65,62,87],2,17.5),
     3:([106,84,83,82,86,63],2,18.0),
-    4:([146,83,84,83,108],4,18.0),
-    7:([140,68,79,72,72,73],4,17.2),
+    4:([146,83,84,83,108],5,18.0),
+    5:([140,68,79,72,72,73],4,17.2),
 }
 source=ROOT/"report"/"paper.md"
 blocks=source.read_text(encoding="utf-8-sig").strip().split("\n\n")

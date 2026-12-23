@@ -1,4 +1,4 @@
-# Eight Samples Early
+# Adaptive Time-Shift Augmentation for Cross-Subject SSVEP Decoding
 
 [Read the PDF](Eight_Samples_Early.pdf) or [edit the text and tables](paper.md). Each main heading in the Markdown starts a new page. The PDF builder replaces each PNG with the vector version beside it. The [figure notes](../figures/README.md) give the source of each panel.
 
@@ -10,7 +10,7 @@ From the project root, run the following with NumPy installed.
 python report/check.py
 ```
 
-This recounts the fits in Table 1 and calculates the percentages and differences in Tables 2–4 directly from the per-run scores. It also checks the two windows in S09’s fifth trial and the counts of 12.25 Hz predictions that landed on 11.75 Hz. The text and captions remain editable by hand.
+This checks the real four-window shuffle in Table 1 and calculates the percentages and differences in Tables 2–4 directly from the per-run scores. It also checks the two windows in S09’s fifth trial and the counts of 12.25 Hz predictions that landed on 11.75 Hz. The [training example](../adaptive/results/example.csv) records the five probes, argmax and actual assignments in one permutation cycle. The [adaptive notes](../adaptive/README.md) explain how to reconstruct it.
 
 ## Build the report
 

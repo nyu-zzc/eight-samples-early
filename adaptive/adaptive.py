@@ -24,7 +24,7 @@ def arm_info(name):
 
 
 @torch.inference_mode()
-def adapt(model,bank,y,lookup,cap,mode,rng,uniform):
+def adapt(model,bank,y,lookup,cap,mode,rng,uniform,example_log=None):
     """Select offsets using the previous epoch's model on training data only."""
     if model.training:
         raise RuntimeError("Probing must leave dropout and batch normalization off")
@@ -51,13 +51,17 @@ def adapt(model,bank,y,lookup,cap,mode,rng,uniform):
         raise ValueError(mode)
     explore=torch.rand(n,generator=rng,device=device)<0.25
     actual=torch.where(explore,uniform,chosen)
+    if example_log is not None and mode == 'radius' and not example_log:
+        # Record the first adaptive epoch without consuming any extra random draws.
+        example_log.update(probes=candidates.T.cpu().numpy(), hardest=hardest.cpu().numpy(),
+                           explore=explore.cpu().numpy(), chosen=actual.cpu().numpy())
     stat=torch.stack([(worst==0).float().mean(),((worst>0)&(worst<=2)).float().mean(),
                       (worst>2).float().mean(),explore.float().mean(),
                       (loss.max(dim=0).values-loss[0]).mean()])
     return actual,stat
 
 
-def fit(bank,y,seed,arm,replay=None,*,within_batch=False):
+def fit(bank,y,seed,arm,replay=None,*,within_batch=False,perm_seed=None,example_log=None):
     device=y.device
     if device.type=='cuda':
         torch.cuda.synchronize(device)
@@ -67,7 +71,7 @@ def fit(bank,y,seed,arm,replay=None,*,within_batch=False):
     # Same random streams as run.train for batch order, initialization and dropout.
     order=torch.Generator(device=device).manual_seed(seed+505)
     probe=torch.Generator(device=device).manual_seed(seed+1505)
-    permute=torch.Generator(device=device).manual_seed(seed+2505)
+    permute=torch.Generator(device=device).manual_seed(seed+2505 if perm_seed is None else perm_seed)
     lookup=torch.tensor([OFFSETS.index(d) for d in range(-16,17)],device=device)
     model=network().to(device)
     opt=torch.optim.AdamW(model.parameters(),lr=.002,weight_decay=.01)
@@ -91,7 +95,7 @@ def fit(bank,y,seed,arm,replay=None,*,within_batch=False):
         elif replay is not None:
             actual=replay[e,torch.randperm(n,generator=permute,device=device)]
         elif mode!='fixed' and e>=WARMUP:
-            actual,stats=adapt(model.eval(),bank,y,lookup,cap,mode,probe,base)
+            actual,stats=adapt(model.eval(),bank,y,lookup,cap,mode,probe,base,example_log)
         else:
             actual=base
         model.train()
